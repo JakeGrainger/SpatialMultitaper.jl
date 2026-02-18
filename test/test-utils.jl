@@ -264,8 +264,11 @@ end
 end
 
 @testset "upsample" begin
+    println("Testing upsample...")
     @testset "1d" begin
-        g = CartesianGrid((100,), (1.0,), (0.1,))
+        println("Testing 1d upsample...")
+        g = CartesianGrid((0.0,), (10.0,), dims = (100,))
+        println("made grid")
         x = rand(10)
         @test upsample(x, g, nothing) == x
         @test size(upsample(x, g, 10)) == (100,)
@@ -276,7 +279,7 @@ end
         @test_throws DimensionMismatch upsample(randn(10, 10), g, 2)
     end
     @testset "2d" begin
-        g = CartesianGrid((100, 100), (1.0, 2.0), (0.1, 0.3))
+        g = CartesianGrid((0.0, 0.0), (10.0, 30.0), dims = (100, 100))
         x = rand(10, 10)
         @test upsample(x, g, nothing) == x
         @test size(upsample(x, g, 10)) == (100, 100)

@@ -1,6 +1,6 @@
 name = "SpatialMultitaper"
 uuid = "9e2dbb0b-aeb4-47f9-9d40-f5da6e8cc913"
-version = "0.0.10"
+version = "0.0.11"
 authors = ["Jake Grainger"]
 
 [deps]

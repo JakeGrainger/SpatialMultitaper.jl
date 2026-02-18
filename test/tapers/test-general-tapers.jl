@@ -2,13 +2,13 @@ using SpatialMultitaper, Test
 import SpatialMultitaper: downsample_spacing, reprocess, pixelate_region, optimaltapers
 
 @testset "downsample_spacing" begin
-    g = CartesianGrid((100, 100), (1.0, 2.0), (0.1, 0.3))
+    g = CartesianGrid((0.0, 0.0), (10.0, 30.0), dims = (100, 100))
     @test downsample_spacing(g, 4) == (0.1, 0.3) .* 4
     @test downsample_spacing(g, nothing) == (0.1, 0.3)
 end
 
 @testset "reprocess" begin
-    g = CartesianGrid((50, 50), (1.0, 2.0), (0.1, 0.3))
+    g = CartesianGrid((0.0, 0.0), (5.0, 15.0), dims = (50, 50))
     x = rand(50, 50)
     @test reprocess(x, g, nothing) == x
     @test downsample(reprocess(x, g, 10), 10) ≈ x[1:5, 1:5] ./ 10

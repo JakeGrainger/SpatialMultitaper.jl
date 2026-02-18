@@ -27,14 +27,13 @@ function L2_inner_product_interpolated(
     )
 end
 
-function interpolate_tapers(raw_tapers, grid; wavenumber_res = size(grid))
+function interpolate_tapers(scaled_taper, grid; wavenumber_res = size(grid))
     sides = grid2sides(grid)
-    scaled_taper = raw_tapers ./
-                   sqrt(L2_inner_product_interpolated(raw_tapers, raw_tapers, grid))
+
     taper_interp = linear_interpolation(
         sides,
         scaled_taper,
-        extrapolation_bc = zero(eltype(raw_tapers))
+        extrapolation_bc = zero(eltype(scaled_taper))
     )
     fourier_transform = InterpolatedTaperFT(
         DiscreteTaperFT(scaled_taper, grid, wavenumber_res),
@@ -45,6 +44,11 @@ function interpolate_tapers(raw_tapers, grid; wavenumber_res = size(grid))
         fourier_transform,
         grid
     )
+end
+
+function rescale_taper(raw_taper, grid)
+    scaling = 1 / sqrt(L2_inner_product_interpolated(raw_taper, raw_taper, grid))
+    return raw_taper .* scaling
 end
 
 """
@@ -68,11 +72,12 @@ function interpolated_taper_family(
         concentration_region;
         wavenumber_res = size(grid)
 )
-    check_interpolated_tapers_cross(raw_tapers, grid; tol = 1e-2)
+    scaled_tapers = rescale_taper.(raw_tapers, Ref(grid))
+    check_interpolated_tapers_cross(scaled_tapers, grid; tol = 1e-2)
 
     interpolated_tapers = TaperFamily(
         [interpolate_tapers(taper, grid, wavenumber_res = wavenumber_res)
-         for taper in raw_tapers], concentration_region
+         for taper in scaled_tapers], concentration_region
     )
     return interpolated_tapers
 end
